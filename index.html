@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SceneReady: Generating Robot-Ready 3D Scenes from a Single Image</title>
+  <meta name="description" content="SceneReady turns one image into a 3D scene with separate objects, physical properties, moving parts, and annotations for robotic manipulation.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demos.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  </svg>
+  <nav class="section-nav" aria-label="Page sections">
+    <div class="nav-compact">
+      <a href="#top" aria-label="Back to top"><img src="assets/mark.svg" width="24" height="26" alt=""></a>
+      <span id="current-section">Scenes</span>
+      <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="section-links">
+        Sections <svg aria-hidden="true"><use href="#chevron"/></svg>
+      </button>
+    </div>
+    <div id="section-links">
+      <a href="#top" aria-current="location">Scenes</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#overview">Overview</a>
+      <a href="#demos">Manipulation</a>
+      <a href="#long-horizon">Long-Horizon Tasks</a>
+      <a href="#snooker">Snooker</a>
+      <a href="#visual-filters">Visual Filters</a>
+      <a href="#applications">Applications</a>
+    </div>
+  </nav>
+  <header id="top">
+    <h1>
+      <span class="wordmark"><img src="assets/mark.svg" alt="" width="64" height="68">Scene<span>Ready</span></span><span class="sr-only">: </span>
+      <span class="title">Generating Robot-Ready 3D Scenes from a Single Image</span>
+    </h1>
+    <!-- Author information can be inserted here. -->
+    <div class="resources">
+      <span class="resource" id="paper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.4zM13 3v6h6M8 13h8m-8 4h6"/></svg>
+        Paper <small>Coming Soon</small>
+      </span>
+      <span class="resource" id="code">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.8-.25.8-.56v-2.16c-3.25.71-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.72.08-.72 1.16.08 1.78 1.2 1.78 1.2 1.04 1.8 2.72 1.28 3.39.98.1-.76.4-1.27.73-1.57-2.6-.29-5.32-1.29-5.32-5.77 0-1.27.45-2.32 1.2-3.13-.12-.3-.52-1.49.11-3.1 0 0 .98-.31 3.21 1.2a11.1 11.1 0 0 1 5.86 0c2.23-1.51 3.21-1.2 3.21-1.2.63 1.61.23 2.8.11 3.1.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.36.79 1.07.79 2.17v3.2c0 .32.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        Code <small>Coming Soon</small>
+      </span>
+    </div>
+  </header>
+  <main>
+    <section class="gallery" aria-label="Input images and generated scenes">
+      <div class="pair">
+        <button class="frame zoom" type="button">
+          <img id="input" src="assets/scenes/living-room-input.png" alt="Living room with a sofa, armchair and television" fetchpriority="high">
+          <span class="label"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 5"/></svg>Input Image</span>
+          <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+        </button>
+        <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+        <button class="frame zoom" type="button">
+          <img id="scene" src="assets/scenes/living-room-scene.png" alt="Generated 3D living room" fetchpriority="high">
+          <span class="count" aria-hidden="true"></span>
+          <span class="label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Robot-Ready 3D Scene</span>
+          <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+        </button>
+      </div>
+      <div class="controls" hidden>
+        <button type="button" class="round prev" aria-label="Previous scene"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <div class="thumbnails" role="group" aria-label="Choose a scene"></div>
+        <button type="button" class="round next" aria-label="Next scene"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      </div>
+      <div id="current" class="sr-only" aria-live="polite"></div>
+    </section>
+
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <div class="prose">
+        <p>Generating 3D scenes from a single image has the potential to provide environments for robot learning at low cost. However, making these scenes suitable for robot learning requires jointly satisfying requirements across multiple aspects, including visual fidelity, physical plausibility, functional interactivity, and robot-relevant knowledge. Existing methods independently pursue different directions toward meeting these requirements, but each still has some way to go toward generating scenes truly suitable for robot learning. Integrating their strengths to achieve this goal is also challenging, as their underlying assumptions and generation mechanisms may conflict. We argue that the characteristics required for robot learning are interconnected and jointly governed by the underlying organizational logic of a scene, motivating us to reformulate image-to-scene generation around this underlying logic. To this end, we introduce <strong>Scene Calculus</strong>, a hierarchical, parameterized program representation that encodes scene-specific organizational logic through recursive component composition and explicit functional relationships among component attributes. Building on Scene Calculus, we develop <strong>SceneReady</strong>, an agentic system that constructs the program and infers its instantiation parameters from a single image. SceneReady uses a dynamic evidence graph to organize progressive inference, error tracing and correction propagation, forming a closed-loop process for generating scenes suitable for robot learning. Comprehensive comparisons with diverse baselines and evaluation on simulated robotic manipulation tasks demonstrate the effectiveness of SceneReady and the practical utility of its generated scenes.</p>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="demo-intro">From a single image, SceneReady generates a 3D scene that preserves the room’s appearance and layout. Each object has its own texture and can be manipulated separately. Individual parts have physical properties such as mass, inertia, and friction. Joints specify how parts move and how far they can travel. The scene also includes graspable regions, 6D grasp poses, storage regions, and motion directions. In the example below, a simulated robot uses this information to pull open a drawer, pick up a cup, and place it inside.</p>
+      <button type="button" class="diagram zoom"><img src="assets/overview.png" width="1976" height="1220" loading="lazy" alt="SceneReady overview showing textured objects, physical properties, a sliding drawer and a robot putting a cup inside"><svg class="expand" aria-hidden="true"><use href="#expand"/></svg></button>
+    </section>
+
+    <section id="demos">
+      <h2>Robotic Manipulation Demos</h2>
+      <p class="demo-intro">Each video shows a robot acting in the scene generated from the image above it. Playback is accelerated.</p>
+      <div class="demo-list" id="demo-list"></div>
+      <div id="empty">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" rx="5"/><path d="M13 11.5v9l7-4.5z"/></svg>
+        Coming Soon
+      </div>
+    </section>
+    <section id="long-horizon">
+      <h2>Long-Horizon Task Execution</h2>
+      <p class="demo-intro">Across 20 tasks in the same home, robots operate appliances, handle everyday objects, and work together to move furniture.</p>
+      <div class="demo-list" id="long-horizon-list"></div>
+    </section>
+    <section id="snooker" aria-labelledby="snooker-title">
+      <h2 id="snooker-title">Reproducing Snooker Shots</h2>
+      <p class="demo-intro">The robot uses the cue ball’s path in match footage to choose a stroke in the reconstructed scene. Reproducing the shot tests how faithfully the simulation captures the ball’s curve, cushion rebounds, and collisions with other balls.</p>
+      <div class="shot-labels">
+        <span><span class="stack-position">Top · </span>Match footage</span>
+        <span><span class="stack-position">Bottom · </span>Robot simulation</span>
+      </div>
+      <div class="shot-player">
+        <video id="shot-video" playsinline muted loop preload="none" aria-describedby="shot-title"></video>
+        <div class="playback">
+          <button type="button" id="shot-toggle" aria-label="Play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path class="play-icon" d="M6 3 21 12 6 21Z"/>
+              <path class="pause-icon" d="M5 3h5v18H5zM14 3h5v18h-5z"/>
+            </svg>
+          </button>
+          <input id="shot-time" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek within shot">
+          <span id="elapsed"></span>
+          <select id="shot-speed" aria-label="Playback speed" title="Playback speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+          </select>
+          <button type="button" id="shot-fullscreen" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <div class="shot-details">
+        <div aria-live="polite" aria-atomic="true">
+          <h3 id="shot-title"></h3>
+          <p id="shot-caption"></p>
+        </div>
+        <nav class="shot-pagination" aria-label="Choose a snooker shot">
+          <button class="round" type="button" aria-label="Previous shot" data-step="-1"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          <div class="shot-pages"></div>
+          <button class="round" type="button" aria-label="Next shot" data-step="1"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        </nav>
+      </div>
+    </section>
+    <section id="visual-filters" aria-labelledby="filters-title">
+      <h2 id="filters-title">Visual Filters for Simulation Videos</h2>
+      <p class="demo-intro">We apply video filters to simulation renders to make lighting and materials look more realistic.</p>
+      <figure class="filter-example">
+        <figcaption>Orbiting the living room</figcaption>
+        <div class="filter-pair">
+          <video data-source="demos/filters/orbit" controls playsinline muted loop preload="none"
+                 aria-label="Camera orbit comparing the simulation render and the filtered video"></video>
+          <span class="label">Simulation render</span>
+          <span class="label">Filtered video</span>
+        </div>
+      </figure>
+      <figure class="filter-example">
+        <figcaption>Picking up a cup</figcaption>
+        <div class="filter-pair">
+          <video data-source="demos/filters/cup" controls playsinline muted loop preload="none"
+                 aria-label="Robot picking up a cup, comparing the simulation render and the filtered video"></video>
+          <span class="label">Simulation render</span>
+          <span class="label">Filtered video</span>
+        </div>
+      </figure>
+    </section>
+    <section id="applications" aria-labelledby="applications-title">
+      <h2 id="applications-title">More Applications</h2>
+      <h3>Whole-Apartment Reconstruction</h3>
+      <p class="demo-intro">SceneReady combines a floor plan and six interior photos to reconstruct a single furnished 3D apartment. The floor plan defines how the rooms connect, while the photos guide furniture placement and material choices.</p>
+      <div class="apartment-flow" role="group" aria-label="Two inputs to one apartment reconstruction">
+        <figure class="floor-plan">
+          <figcaption>Floor plan</figcaption>
+          <button type="button" class="room-panel zoom" data-crop="1400 0 477 697 748">
+            <span><img src="demos/interior/apartment.png" loading="lazy" alt="Floor plan of the entire apartment"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+        </figure>
+        <svg class="join-inputs" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
+        <figure>
+          <figcaption>Interior photos</figcaption>
+          <div class="photo-grid">
+            <button type="button" class="room-panel zoom" data-crop="1920 769 181 357 237">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="Living and dining area looking toward the kitchen"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+            <button type="button" class="room-panel zoom" data-crop="1920 789 571 317 458">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="Kitchen with a red and white tiled floor"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+            <button type="button" class="room-panel zoom" data-crop="1920 1144 181 357 237">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="Study with a desk and wooden shelves"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+            <button type="button" class="room-panel zoom" data-crop="1920 1545 71 305 458">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="Bedroom with a red reading lamp"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+            <button type="button" class="room-panel zoom" data-crop="1920 1519 681 357 237">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="View from the dining table toward the study and hallway"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+            <button type="button" class="room-panel zoom" data-crop="1920 1182 571 277 458">
+              <span><img src="demos/interior/references.png" loading="lazy" alt="Bathroom with a mirror and wooden vanity"></span>
+              <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+            </button>
+          </div>
+        </figure>
+        <svg class="to-apartment" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></svg>
+        <figure class="whole-model">
+          <figcaption>Reconstructed apartment</figcaption>
+          <button type="button" class="room-panel zoom" data-crop="1400 703 477 697 796">
+            <span><img src="demos/interior/apartment.png" loading="lazy" alt="Top-down view of the complete 3D apartment with all rooms furnished"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+        </figure>
+      </div>
+      <figure class="apartment-comparison">
+        <figcaption>Compare the original photos with views rendered from the same 3D apartment.</figcaption>
+        <div class="room-views">
+          <strong>Reference photos</strong>
+          <strong>Rendered views</strong>
+          <button type="button" class="room-panel zoom" data-crop="1400 0 0 697 465">
+            <span><img src="demos/interior/apartment.png" loading="lazy" alt="Photo of the living and dining area"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+          <button type="button" class="room-panel zoom" data-crop="1400 703 0 697 465">
+            <span><img src="demos/interior/apartment.png" loading="lazy" alt="Reconstructed living and dining area from the same viewpoint"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+          <button type="button" class="room-panel zoom" data-crop="2094 0 0 1047 698">
+            <span><img src="demos/interior/study.png" loading="lazy" alt="Photo of the study"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+          <button type="button" class="room-panel zoom" data-crop="2094 1047 0 1047 698">
+            <span><img src="demos/interior/study.png" loading="lazy" alt="Reconstructed study from the same viewpoint"></span>
+            <svg class="expand" aria-hidden="true"><use href="#expand"/></svg>
+          </button>
+        </div>
+      </figure>
+      <figure class="walkthrough">
+        <figcaption>Apartment walkthrough</figcaption>
+        <p class="demo-intro">Follow the camera through the reconstructed apartment to see how the rooms connect.</p>
+        <video controls playsinline muted loop preload="none" src="demos/interior/walkthrough.mp4"
+               poster="demos/interior/walkthrough.jpg" aria-label="A 3D walkthrough from the dining area through the kitchen, living room, study and bedroom"></video>
+      </figure>
+    </section>
+  </main>
+  <footer><a href="#top">Back to top <svg aria-hidden="true"><use href="#chevron"/></svg></a></footer>
+  <dialog aria-label="Image viewer">
+    <form method="dialog"><button class="round" aria-label="Close image"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+    <div class="viewport"><button type="button" id="magnify" aria-label="Zoom image" aria-pressed="false"><img alt=""></button></div>
+  </dialog>
+</body>
+</html>
